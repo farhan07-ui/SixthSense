@@ -7,7 +7,7 @@
 # 1. THRESHOLDS
 # --------------------------------------------------
 
-CONFIDENCE_THRESHOLD = 0.50
+CONFIDENCE_THRESHOLD = 0.40
 
 # Experimental relative-depth thresholds
 CLOSE_THRESHOLD = 2.85
