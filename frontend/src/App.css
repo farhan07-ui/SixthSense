@@ -1233,3 +1233,11 @@ td strong {
     flex-direction: column;
   }
 }
+
+
+.camera-viewer-note {
+  min-height: 34px;
+  align-items: center;
+  color: #8290a5;
+  font-size: 10px;
+}
