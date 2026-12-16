@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './MobileCamera.css'
 
 const API = `${window.location.protocol}//${window.location.hostname}:8000`
@@ -20,7 +20,7 @@ function MobileCamera() {
   const [voiceEnabled, setVoiceEnabled] = useState(false)
   const [latestAnnouncement, setLatestAnnouncement] = useState('Voice alerts are off')
 
-  const speak = (message) => {
+  const speak = useCallback((message) => {
     if (!voiceEnabled || !('speechSynthesis' in window)) return
 
     const now = Date.now()
@@ -36,7 +36,7 @@ function MobileCamera() {
     utterance.rate = 1
     utterance.pitch = 1
     window.speechSynthesis.speak(utterance)
-  }
+  }, [voiceEnabled])
 
   useEffect(() => {
     if (!cameraActive) return undefined
@@ -90,7 +90,7 @@ function MobileCamera() {
       clearTimeout(reconnectTimer)
       if (socket && socket.readyState <= WebSocket.OPEN) socket.close()
     }
-  }, [cameraActive, voiceEnabled])
+  }, [cameraActive, speak])
 
   const stopCamera = async () => {
     clearInterval(intervalRef.current)
