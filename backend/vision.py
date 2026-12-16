@@ -140,7 +140,7 @@ def process_frame(frame):
     needs_depth = (
         _cached_depth is None
         or _cached_shape != (inference_height, inference_width)
-        or _cached_depth_age >= DEPTH_REFRESH_INTERVAL
+        or _cached_depth_age >= DEPTH_REFRESH_INTERVAL - 1
     )
     with _model_lock:
         results = depth_pipeline.yolo_model.predict(
