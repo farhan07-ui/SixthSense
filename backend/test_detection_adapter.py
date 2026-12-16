@@ -1,5 +1,3 @@
-import pytest
-
 from backend.adapters.detection_adapter import adapt_camera_result
 from backend.schemas.detection import DetectionPayload
 
