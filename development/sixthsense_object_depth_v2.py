@@ -25,6 +25,7 @@ PROCESS_EVERY_N_FRAMES = 5
 # Potential navigation obstacles recognised by COCO YOLO
 
 NAVIGATION_OBSTACLE_CLASSES = {
+    # People, vehicles and common street obstacles.
     "person",
     "bicycle",
     "car",
@@ -33,15 +34,35 @@ NAVIGATION_OBSTACLE_CLASSES = {
     "truck",
     "train",
     "bench",
+    "traffic light",
+    "fire hydrant",
+    "stop sign",
+    "parking meter",
+
+    # Furniture and large household obstacles.
     "chair",
     "couch",
-    "potted plant",
+    "bed",
     "dining table",
+    "toilet",
+    "tv",
+    "refrigerator",
+    "microwave",
+    "oven",
+    "sink",
+    "potted plant",
+
+    # Portable items and objects that may be left in walking paths.
     "suitcase",
     "backpack",
     "handbag",
     "umbrella",
-    "skateboard"
+    "skateboard",
+    "sports ball",
+    "bottle",
+    "cup",
+    "bowl",
+    "book"
 }
 
 
