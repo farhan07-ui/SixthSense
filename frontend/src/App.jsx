@@ -344,10 +344,6 @@ function Dashboard() {
                     <small>{primaryObject?.distance_level || 'No distance data'}</small>
                   </div>
                 </section>
-                <div className="camera-rail-status">
-                  <span className={`status-dot ${cameraActive ? 'is-online' : 'is-offline'}`}></span>
-                  <div><strong>Camera {cameraActive ? 'Active' : 'Stopped'}</strong><small>{cameraStatus}</small></div>
-                </div>
               </aside>
               <div className="overview-main">
                 <section className="panel camera-panel">
