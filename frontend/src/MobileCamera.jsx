@@ -13,6 +13,7 @@ function MobileCamera() {
   const sendingRef = useRef(false)
   const lastAnnouncementRef = useRef('')
   const lastSpokenAtRef = useRef(0)
+  const lastObstacleKeyRef = useRef('')
 
   const [cameraActive, setCameraActive] = useState(false)
   const [status, setStatus] = useState('STOPPED')
@@ -20,12 +21,16 @@ function MobileCamera() {
   const [voiceEnabled, setVoiceEnabled] = useState(false)
   const [latestAnnouncement, setLatestAnnouncement] = useState('Voice alerts are off')
 
-  const speak = useCallback((message) => {
+  const speak = useCallback((message, obstacleKey, distance) => {
     if (!voiceEnabled || !('speechSynthesis' in window)) return
 
     const now = Date.now()
-    if (message === lastAnnouncementRef.current || now - lastSpokenAtRef.current < 2500) return
+    if (obstacleKey === lastObstacleKeyRef.current) return
 
+    // CLOSE warnings bypass the cooldown so an urgent obstacle can interrupt a MEDIUM alert.
+    if (distance !== 'CLOSE' && now - lastSpokenAtRef.current < 2500) return
+
+    lastObstacleKeyRef.current = obstacleKey
     lastAnnouncementRef.current = message
     lastSpokenAtRef.current = now
     setLatestAnnouncement(message)
@@ -55,10 +60,15 @@ function MobileCamera() {
           const detections = Array.isArray(payload.detections) ? payload.detections : []
           if (!detections.length) {
             lastAnnouncementRef.current = ''
+            lastObstacleKeyRef.current = ''
             return
           }
 
-          const obstacle = detections[0]
+          // Prefer the most urgent obstacle; FAR detections remain visual-only.
+          const obstacle = detections.find(item => String(item.distance_level || '').toUpperCase() === 'CLOSE')
+            || detections.find(item => String(item.distance_level || '').toUpperCase() === 'MEDIUM')
+          if (!obstacle) return
+
           const objectName = String(obstacle.object || 'obstacle').replaceAll('_', ' ')
           const rawDirection = String(obstacle.direction || '').toUpperCase()
           const direction = ['LEFT'].includes(rawDirection)
@@ -69,10 +79,9 @@ function MobileCamera() {
                 ? 'ahead of you'
                 : 'nearby'
           const distance = String(obstacle.distance_level || '').toUpperCase()
-          const distanceText = ['CLOSE', 'MEDIUM'].includes(distance)
-            ? `${distance.toLowerCase()} `
-            : ''
-          speak(`${distanceText}obstacle ${direction}: ${objectName}.`)
+          const obstacleKey = `${objectName.toLowerCase()}|${rawDirection}|${distance}`
+          const distanceText = distance === 'CLOSE' ? 'Warning! Very close obstacle ' : 'Obstacle '
+          speak(`${distanceText}${direction}: ${objectName}.`, obstacleKey, distance)
         } catch (err) {
           console.warn('Voice alert detection message error:', err)
         }
