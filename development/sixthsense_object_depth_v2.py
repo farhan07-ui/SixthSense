@@ -236,7 +236,7 @@ def associate_objects_with_depth(frame, depth_map, results):
 
         confidence = float(box.conf[0].item())
 
-        if confidence < 0.50:
+        if confidence < 0.40:
             continue
 
         x1, y1, x2, y2 = box.xyxy[0].cpu().numpy().astype(int)
