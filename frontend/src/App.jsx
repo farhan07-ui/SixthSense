@@ -4,6 +4,7 @@ import './App.css'
 
 const API = 'http://127.0.0.1:8000'
 const WS = 'ws://127.0.0.1:8000/ws/monitor'
+const DETECTION_WS = 'ws://127.0.0.1:8000/ws/detections'
 
 function App() {
   const [data, setData] = useState({
@@ -73,27 +74,7 @@ function App() {
             return
           }
 
-          if (result.type === 'detection') {
-            const updatedData = {
-              version: result.version || '1.0',
-              timestamp: result.timestamp || new Date().toISOString(),
-              objects: Array.isArray(result.objects) ? result.objects : [],
-              movement_warning: result.movement_warning || 'NO WARNING',
-              inference_time: result.inference_time,
-              directional_obstacles: result.directional_obstacles || {}
-            }
-
-            setData(updatedData)
-
-            setDetectionHistory(previous => [
-              {
-                timestamp: updatedData.timestamp,
-                objects: updatedData.objects,
-                movement_warning: updatedData.movement_warning
-              },
-              ...previous
-            ].slice(0, 50))
-          }
+          // Detection events are consumed from the validated /ws/detections stream.
         } catch (error) {
           console.error('Monitoring data error:', error)
         }
@@ -147,6 +128,84 @@ function App() {
       }
 
       wsRef.current = null
+    }
+  }, [])
+
+  // Consume the versioned, schema-validated detection stream.
+  useEffect(() => {
+    let socket
+    let reconnectTimer
+    let cancelled = false
+
+    const connect = () => {
+      if (cancelled) return
+
+      socket = new WebSocket(DETECTION_WS)
+
+      socket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data)
+          const timestamp = new Date(payload.timestamp * 1000).toISOString()
+          const objects = Array.isArray(payload.detections)
+            ? payload.detections.map(item => ({
+                name: item.object,
+                confidence: item.confidence,
+                direction: item.direction,
+                relative_depth: item.relative_depth,
+                distance_level: item.distance_level,
+                priority_score: item.priority_score,
+                priority_rank: item.priority_rank,
+                priority: item.priority,
+                is_primary: item.is_primary,
+                bbox: item.bbox,
+                alert: item.alert
+              }))
+            : []
+
+          const updatedData = {
+            version: payload.schema_version || '1.0',
+            timestamp,
+            objects,
+            movement_warning: payload.movement_warning || 'NO WARNING',
+            directional_summary: payload.directional_summary || {}
+          }
+
+          setData(updatedData)
+          setDetectionHistory(previous => [
+            {
+              timestamp,
+              objects,
+              movement_warning: updatedData.movement_warning
+            },
+            ...previous
+          ].slice(0, 50))
+        } catch (error) {
+          console.error('Validated detection data error:', error)
+        }
+      }
+
+      socket.onerror = () => {
+        console.error('Validated detection WebSocket error')
+      }
+
+      socket.onclose = () => {
+        if (!cancelled) {
+          reconnectTimer = setTimeout(connect, 3000)
+        }
+      }
+    }
+
+    connect()
+
+    return () => {
+      cancelled = true
+      clearTimeout(reconnectTimer)
+      if (socket && (
+        socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING
+      )) {
+        socket.close()
+      }
     }
   }, [])
 

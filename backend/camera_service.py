@@ -6,8 +6,10 @@ from datetime import datetime, timezone, timedelta
 
 try:
     from backend.vision import process_frame
+    from backend.adapters.detection_adapter import adapt_camera_result
 except ModuleNotFoundError:
     from vision import process_frame
+    from adapters.detection_adapter import adapt_camera_result
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -202,11 +204,18 @@ class CameraDetectionService:
 
                 result.pop("annotated_frame", None)
 
+                captured_at = datetime.now(IST)
                 response = {
                     "version": "1.0",
-                    "timestamp": datetime.now(IST).isoformat(),
+                    "timestamp": captured_at.isoformat(),
                     **result
                 }
+                response["detection_payload"] = adapt_camera_result(
+                    result=result,
+                    frame_width=frame.shape[1],
+                    frame_height=frame.shape[0],
+                    timestamp=captured_at.timestamp(),
+                )
 
                 with self.lock:
                     self.latest_result = response

@@ -93,9 +93,25 @@ async def receive_detections(payload: DetectionPayload):
 
 @app.get("/detections/latest")
 def get_latest_detections():
-    if latest_detection_payload is None:
+    camera_result = camera_service.get_latest_result()
+    camera_payload = (
+        camera_result.get("detection_payload")
+        if camera_result else None
+    )
+
+    if latest_detection_payload is None and camera_payload is None:
         raise HTTPException(status_code=404, detail="No detection data received yet")
-    return latest_detection_payload
+    if latest_detection_payload is None:
+        return camera_payload
+    if camera_payload is None:
+        return latest_detection_payload
+
+    # Return whichever source published the more recent observation.
+    return (
+        camera_payload
+        if camera_payload["timestamp"] >= latest_detection_payload.timestamp
+        else latest_detection_payload
+    )
 
 
 @app.get("/api/camera/stream")
