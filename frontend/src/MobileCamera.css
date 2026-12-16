@@ -1,0 +1,159 @@
+.mobile-camera-page {
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: #080e1b;
+  color: #f1f5f9;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mobile-camera-header {
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.mobile-camera-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #22c5e5;
+}
+
+.mobile-camera-header p {
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.mobile-camera-card {
+  width: 100%;
+  max-width: 900px;
+  padding: 18px;
+  border: 1px solid #263449;
+  border-radius: 18px;
+  background: #111b2d;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.mobile-camera-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.status-indicator.running {
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+.status-indicator.starting {
+  background: #f59e0b;
+}
+
+.status-indicator.error {
+  background: #ef4444;
+}
+
+.mobile-video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #020617;
+}
+
+.mobile-video-container video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.camera-placeholder p {
+  margin: 5px 0;
+}
+
+.mobile-camera-error {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #7f1d1d;
+  border-radius: 8px;
+  background: #450a0a;
+  color: #fecaca;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.mobile-camera-controls {
+  margin-top: 20px;
+}
+
+.mobile-camera-controls button {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 10px;
+  background: #0891b2;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-camera-controls button:active {
+  transform: scale(0.98);
+}
+
+.mobile-camera-controls .stop-button {
+  background: #dc2626;
+}
+
+.mobile-camera-footer {
+  margin-top: auto;
+  padding-top: 28px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .mobile-camera-page {
+    padding: 18px 12px;
+  }
+
+  .mobile-camera-card {
+    padding: 14px;
+  }
+
+  .mobile-camera-header h1 {
+    font-size: 25px;
+  }
+}

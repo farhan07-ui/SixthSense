@@ -1,12 +1,17 @@
 
 import { useState, useRef, useEffect } from 'react'
 import './App.css'
+import MobileCamera from './MobileCamera.jsx'
 
-const API = 'http://127.0.0.1:8000'
-const WS = 'ws://127.0.0.1:8000/ws/monitor'
-const DETECTION_WS = 'ws://127.0.0.1:8000/ws/detections'
+const API = `${window.location.protocol}//${window.location.hostname}:8000`
 
-function App() {
+const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+
+const WS = `${WS_PROTOCOL}//${window.location.hostname}:8000/ws/monitor`
+
+const DETECTION_WS = `${WS_PROTOCOL}//${window.location.hostname}:8000/ws/detections`
+
+function Dashboard() {
   const [data, setData] = useState({
     version: '1.0',
     timestamp: new Date().toISOString(),
@@ -441,7 +446,7 @@ function App() {
                   <div className="camera-placeholder">
                     {cameraActive ? (
                       <img
-                        src="http://127.0.0.1:8000/api/camera/stream"
+                        src={`${API}/api/camera/stream`}
                         alt="Live webcam preview"
                         className="live-camera-feed"
                       />
@@ -768,6 +773,14 @@ function App() {
       </main>
     </div>
   )
+}
+
+function App() {
+  if (window.location.pathname === '/camera') {
+    return <MobileCamera />
+  }
+
+  return <Dashboard />
 }
 
 export default App

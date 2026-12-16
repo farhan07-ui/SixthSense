@@ -4,7 +4,7 @@ import asyncio
 import cv2
 import numpy as np
 from datetime import datetime, timezone, timedelta
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -34,7 +34,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "https://192.168.0.5:5173",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -87,17 +88,14 @@ async def receive_detections(payload: DetectionPayload):
     return {
         "message": "Detection data received successfully",
         "schema_version": payload.schema_version,
-        "detections_received": len(payload.detections)
+        "detections_received": len(payload.detections),
     }
 
 
 @app.get("/detections/latest")
 def get_latest_detections():
     camera_result = camera_service.get_latest_result()
-    camera_payload = (
-        camera_result.get("detection_payload")
-        if camera_result else None
-    )
+    camera_payload = camera_result.get("detection_payload") if camera_result else None
 
     if latest_detection_payload is None and camera_payload is None:
         raise HTTPException(status_code=404, detail="No detection data received yet")
@@ -114,6 +112,42 @@ def get_latest_detections():
     )
 
 
+@app.post("/api/mobile-camera/start")
+def start_mobile_camera():
+    result = camera_service.start_mobile()
+    return result
+
+
+@app.post("/api/mobile-camera/frame")
+async def receive_mobile_frame(request: Request):
+    image_bytes = await request.body()
+
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="No camera frame received.")
+
+    if len(image_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Camera frame is too large.")
+
+    frame = cv2.imdecode(np.frombuffer(image_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    if frame is None:
+        raise HTTPException(status_code=400, detail="Invalid camera image.")
+
+    try:
+        camera_service.submit_mobile_frame(frame)
+    except RuntimeError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    return {"success": True, "message": "Mobile camera frame received."}
+
+
+@app.post("/api/mobile-camera/stop")
+async def stop_mobile_camera():
+    return await asyncio.to_thread(camera_service.stop)
+
+
 @app.get("/api/camera/stream")
 def camera_stream():
     def generate():
@@ -125,12 +159,7 @@ def camera_stream():
             if frame is None:
                 time.sleep(0.05)
                 continue
-            yield (
-                b"--frame\r\n"
-                b"Content-Type: image/jpeg\r\n\r\n"
-                + frame
-                + b"\r\n"
-            )
+            yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n")
             time.sleep(0.03)
 
     return StreamingResponse(
@@ -139,8 +168,8 @@ def camera_stream():
         headers={
             "Cache-Control": "no-cache, no-store, must-revalidate",
             "Pragma": "no-cache",
-            "X-Accel-Buffering": "no"
-        }
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
@@ -160,7 +189,7 @@ def detection_status():
     return {
         **camera_service.get_status(),
         "background_detection": background_detection,
-        "monitor_connections": len(monitor_connections)
+        "monitor_connections": len(monitor_connections),
     }
 
 
@@ -170,22 +199,32 @@ def latest_detection():
     if result is None:
         return {
             "status": camera_service.get_status()["status"],
-            "message": "No detection data available yet."
+            "message": "No detection data available yet.",
         }
     return make_json_safe(result)
 
 
 @app.post("/api/detection/background")
 async def set_background_detection(settings: BackgroundSettings):
-    global background_detection
-    background_detection = settings.enabled
-    if not background_detection and len(monitor_connections) == 0:
-        result = await asyncio.to_thread(camera_service.stop)
-        return {"background_detection": False, "camera": result}
-    return {
-        "background_detection": background_detection,
-        "camera": camera_service.get_status()
-    }
+    @app.post("/api/detection/background")
+    async def set_background_detection(settings: BackgroundSettings):
+        global background_detection
+
+        background_detection = settings.enabled
+
+        if (
+            not background_detection
+            and len(monitor_connections) == 0
+            and camera_service.get_status().get("camera_source") == "webcam"
+        ):
+            result = await asyncio.to_thread(camera_service.stop)
+
+            return {"background_detection": False, "camera": result}
+
+        return {
+            "background_detection": background_detection,
+            "camera": camera_service.get_status(),
+        }
 
 
 @app.websocket("/ws/monitor")
@@ -198,18 +237,19 @@ async def monitor_websocket(websocket: WebSocket):
         while True:
             status = camera_service.get_status()
             if status["status"] != last_status:
-                await websocket.send_json({
-                    "type": "status",
-                    **status,
-                    "background_detection": background_detection
-                })
+                await websocket.send_json(
+                    {
+                        "type": "status",
+                        **status,
+                        "background_detection": background_detection,
+                    }
+                )
                 last_status = status["status"]
             result = camera_service.get_latest_result()
             if result is not None and result["timestamp"] != last_timestamp:
-                await websocket.send_json({
-                    "type": "detection",
-                    **make_json_safe(result)
-                })
+                await websocket.send_json(
+                    {"type": "detection", **make_json_safe(result)}
+                )
                 last_timestamp = result["timestamp"]
             await asyncio.sleep(0.1)
     except WebSocketDisconnect:
