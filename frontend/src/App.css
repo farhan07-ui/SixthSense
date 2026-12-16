@@ -844,3 +844,392 @@ td strong {
   justify-content: center;
   z-index: 1;
 }
+
+/* LAPTOP DASHBOARD OVERVIEW REDESIGN */
+
+.main-content {
+  padding: 24px 30px;
+}
+
+.welcome {
+  margin: 20px 0 18px;
+}
+
+.welcome h2 {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.overview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(265px, 0.85fr);
+  align-items: start;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.overview-main,
+.overview-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.overview-main .panel,
+.overview-side .panel {
+  margin: 0;
+}
+
+.camera-panel {
+  padding: 17px;
+}
+
+.camera-panel .panel-heading {
+  margin-bottom: 13px;
+}
+
+.camera-panel .panel-heading h3,
+.direction-panel .panel-heading h3,
+.movement-panel .panel-heading h3,
+.compact-alerts .panel-heading h3 {
+  font-size: 13px;
+}
+
+.camera-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8492a6;
+}
+
+.camera-state.active .state-dot {
+  background: #35d6a2;
+  box-shadow: 0 0 8px #35d6a2;
+}
+
+.camera-screen {
+  height: clamp(270px, 30vw, 410px);
+  min-height: 270px;
+  border-radius: 9px;
+}
+
+.camera-panel .camera-placeholder {
+  min-height: 0;
+  padding: 12px;
+}
+
+.camera-panel .live-camera-feed {
+  object-fit: contain;
+}
+
+.camera-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.camera-panel .camera-controls {
+  margin-top: 0;
+  gap: 8px;
+}
+
+.camera-panel .start-camera,
+.camera-panel .stop-camera {
+  padding: 9px 14px;
+}
+
+.background-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #8290a5;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.background-toggle input {
+  accent-color: #19b9df;
+}
+
+.background-toggle strong {
+  color: #50cfe9;
+  font-size: 9px;
+}
+
+.camera-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid #243349;
+  margin-top: 12px;
+  padding-top: 10px;
+  color: #71849c;
+  font-size: 8px;
+  letter-spacing: 0.7px;
+}
+
+.camera-meta strong {
+  color: #a9bdd0;
+  font-weight: 600;
+  margin-left: 5px;
+}
+
+.direction-panel {
+  padding: 15px 17px;
+}
+
+.direction-panel .panel-heading {
+  margin-bottom: 12px;
+}
+
+.direction-panel .direction-grid {
+  gap: 10px;
+}
+
+.direction-panel .direction-box {
+  flex-direction: row;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 8px;
+}
+
+.direction-panel .direction-box > span {
+  font-size: 19px;
+}
+
+.direction-panel .direction-box small {
+  font-size: 9px;
+}
+
+.direction-panel .direction-box strong {
+  font-size: 8px;
+}
+
+.overview-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.overview-kpis .stat-card {
+  padding: 15px 13px;
+}
+
+.overview-kpis .stat-card > span {
+  font-size: 9px;
+}
+
+.overview-kpis .stat-card h2 {
+  font-size: clamp(17px, 1.5vw, 21px);
+  margin: 11px 0 5px;
+}
+
+.overview-kpis .stat-card small {
+  font-size: 9px;
+}
+
+.movement-panel,
+.compact-alerts {
+  padding: 16px;
+}
+
+.movement-panel .panel-heading,
+.compact-alerts .panel-heading {
+  margin-bottom: 12px;
+}
+
+.warning-symbol {
+  width: 27px;
+  height: 27px;
+  font-size: 16px;
+}
+
+.movement-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  border: 1px solid #79502a;
+  border-radius: 8px;
+  background: #342416;
+}
+
+.movement-banner .warning-label {
+  font-size: 8px;
+}
+
+.movement-banner > strong {
+  color: #ffc16b;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.movement-banner > small {
+  color: #b69a75;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.alert-status {
+  color: #50d5a8;
+  background: #12372f;
+  border: 1px solid #246d59;
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.alert-status.has-alert {
+  color: #ffc16b;
+  background: #392918;
+  border-color: #79502a;
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0 2px;
+}
+
+.alert-banner > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.alert-banner strong {
+  display: block;
+  color: #e8edf7;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.alert-banner p {
+  color: #8290a5;
+  font-size: 9px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+.alert-banner .alert-rank {
+  flex-shrink: 0;
+}
+
+.no-alerts {
+  color: #8290a5;
+  font-size: 10px;
+  padding: 5px 0 2px;
+}
+
+.compact-objects {
+  padding: 16px 18px;
+  margin-bottom: 0;
+}
+
+.compact-objects .panel-heading {
+  margin-bottom: 8px;
+}
+
+.compact-objects th {
+  padding: 9px 10px;
+  font-size: 8px;
+}
+
+.compact-objects td {
+  padding: 10px;
+  font-size: 10px;
+}
+
+.compact-objects table {
+  min-width: 470px;
+}
+
+.compact-objects .empty-table {
+  text-align: center;
+  color: #8290a5;
+  padding: 18px 10px;
+}
+
+.camera-connection .status-dot.is-online {
+  background: #22c58b;
+  box-shadow: 0 0 9px #22c58b;
+}
+
+.camera-connection .status-dot.is-offline {
+  background: #718096;
+  box-shadow: none;
+}
+
+@media (max-width: 1050px) {
+  .overview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .overview-kpis {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 750px) {
+  .main-content {
+    padding: 20px 14px;
+  }
+
+  .overview-side {
+    display: flex;
+  }
+
+  .camera-screen {
+    height: clamp(220px, 55vw, 330px);
+    min-height: 220px;
+  }
+
+  .direction-panel .direction-box {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .camera-meta {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .overview-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-kpis .stat-card {
+    padding: 12px 10px;
+  }
+
+  .camera-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .direction-panel .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
