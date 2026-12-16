@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 router = APIRouter()
@@ -30,10 +32,25 @@ manager = ConnectionManager()
 
 @router.websocket("/ws/detections")
 async def detection_websocket(websocket: WebSocket):
+    """Stream validated detections produced by the live camera pipeline."""
     await manager.connect(websocket)
+    last_timestamp = None
+
     try:
+        # Import inside the handler to avoid a module import cycle.
+        try:
+            from backend.camera_service import camera_service
+        except ModuleNotFoundError:
+            from camera_service import camera_service
+
         while True:
-            # Keep the connection open; clients may send a ping/message.
-            await websocket.receive_text()
+            latest = camera_service.get_latest_result()
+            payload = latest.get("detection_payload") if latest else None
+            if payload and payload.get("timestamp") != last_timestamp:
+                await websocket.send_json(payload)
+                last_timestamp = payload.get("timestamp")
+            await asyncio.sleep(0.1)
     except WebSocketDisconnect:
+        pass
+    finally:
         manager.disconnect(websocket)
