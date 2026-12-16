@@ -4,7 +4,10 @@ import time
 import threading
 from datetime import datetime, timezone, timedelta
 
-from vision import process_frame
+try:
+    from backend.vision import process_frame
+except ModuleNotFoundError:
+    from vision import process_frame
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
