@@ -329,13 +329,6 @@ def associate_objects_with_depth(frame, depth_map, results):
             2
         )
 
-        print(
-            f"Object: {object_name:15} "
-            f"Direction: {direction:6} "
-            f"Relative depth score: "
-            f"{median_depth if median_depth is not None else 'UNKNOWN'} "
-            f"Confidence: {confidence:.2f}"
-        )
     return annotated_frame, detected_objects
 
 
