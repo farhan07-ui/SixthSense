@@ -331,6 +331,24 @@ function Dashboard() {
             </section>
 
             <section className="overview-layout">
+              <aside className="overview-kpi-column">
+                <section className="overview-kpis">
+                  <div className="stat-card">
+                    <span>Total Objects</span>
+                    <h2>{data.objects.length}</h2>
+                    <small>Currently detected</small>
+                  </div>
+                  <div className="stat-card">
+                    <span>Closest Object</span>
+                    <h2>{primaryObject?.name || 'None'}</h2>
+                    <small>{primaryObject?.distance_level || 'No distance data'}</small>
+                  </div>
+                </section>
+                <div className="camera-rail-status">
+                  <span className={`status-dot ${cameraActive ? 'is-online' : 'is-offline'}`}></span>
+                  <div><strong>Camera {cameraActive ? 'Active' : 'Stopped'}</strong><small>{cameraStatus}</small></div>
+                </div>
+              </aside>
               <div className="overview-main">
                 <section className="panel camera-panel">
                   <div className="panel-heading">
@@ -394,47 +412,11 @@ function Dashboard() {
                   </div>
                 </section>
 
-                <section className="panel direction-panel">
-                  <div className="panel-heading">
-                    <div>
-                      <h3>Obstacle Direction</h3>
-                      <p>Spatial awareness around the camera view</p>
-                    </div>
-                    <span className="count-tag">LEFT · CENTRE · RIGHT</span>
-                  </div>
-                  <div className="direction-grid">
-                    {['LEFT', 'CENTRE', 'RIGHT'].map(direction => {
-                      const detected = data.objects.some(obj => obj.direction === direction)
-                      return (
-                        <div
-                          key={direction}
-                          className={`direction-box ${detected ? 'detected' : ''}`}
-                        >
-                          <span>
-                            {direction === 'LEFT' ? '←' : direction === 'RIGHT' ? '→' : '↑'}
-                          </span>
-                          <small>{direction}</small>
-                          <strong>{detected ? 'OBSTACLE' : 'CLEAR'}</strong>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </section>
+
               </div>
 
               <aside className="overview-side">
-                <section className="overview-kpis">
-                  <div className="stat-card">
-                    <span>Total Objects</span>
-                    <h2>{data.objects.length}</h2>
-                    <small>Currently detected</small>
-                  </div>
-                  <div className="stat-card">
-                    <span>Closest Object</span>
-                    <h2>{primaryObject?.name || 'None'}</h2>
-                    <small>{primaryObject?.distance_level || 'No distance data'}</small>
-                  </div>
-                </section>
+
 
                 <section className="panel movement-panel">
                   <div className="panel-heading">
