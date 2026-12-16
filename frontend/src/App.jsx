@@ -446,27 +446,6 @@ function Dashboard() {
                   </div>
                 </section>
 
-                <section className="panel movement-panel">
-                  <div className="panel-heading">
-                    <div>
-                      <h3>Movement Status</h3>
-                      <p>Overall navigation warning</p>
-                    </div>
-                    <span className="warning-symbol">!</span>
-                  </div>
-                  <div className="movement-banner">
-                    <span className="warning-label">CURRENT STATUS</span>
-                    <strong>{data.movement_warning}</strong>
-                    <small>
-                      {data.objects.length > 0
-                        ? 'Obstacles are being monitored in your surroundings.'
-                        : cameraActive
-                          ? 'Monitoring for nearby obstacles.'
-                          : 'Start the camera to begin obstacle monitoring.'}
-                    </small>
-                  </div>
-                </section>
-
                 <section className="panel alerts-panel compact-alerts">
                   <div className="panel-heading">
                     <div>
