@@ -1,19 +1,18 @@
-﻿# SixthSense - Python dependencies
-# Tested environment: Python 3.11.9, Windows, CPU-only
-
-# Numerical computing and image processing
+# SixthSense - Python dependencies
+# Existing AI / computer-vision stack
 numpy==2.4.6
 opencv-python==5.1.0.95
 matplotlib==3.11.2
 Pillow==13.0.0
-
-# Deep learning - CPU installation
-# Install PyTorch separately using the CPU instructions in README.md
-
-# ONNX model export and inference
 onnx==1.23.2
 onnxruntime==1.32.0
 onnxscript==0.7.2
-
-# Object detection
 ultralytics==8.4.215
+
+# API, validation, WebSocket and backend tests
+fastapi
+uvicorn[standard]
+pydantic
+httpx
+websockets
+pytest
