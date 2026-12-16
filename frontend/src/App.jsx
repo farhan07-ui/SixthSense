@@ -262,6 +262,14 @@ function Dashboard() {
   const primaryObject = data.objects.find(obj => obj.is_primary)
   const alertObject = primaryObject || data.objects[0]
 
+  const directionCounts = data.objects.reduce((counts, object) => {
+    const direction = (object.direction || '').toUpperCase()
+    if (direction === 'LEFT') counts.LEFT += 1
+    else if (['CENTER', 'CENTRE', 'MIDDLE'].includes(direction)) counts.CENTRE += 1
+    else if (direction === 'RIGHT') counts.RIGHT += 1
+    return counts
+  }, { LEFT: 0, CENTRE: 0, RIGHT: 0 })
+
   return (
     <div className="app">
 
@@ -412,7 +420,31 @@ function Dashboard() {
               </div>
 
               <aside className="overview-side">
-
+                <section className="panel direction-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Obstacle Direction</h3>
+                      <p>Detected obstacles by position</p>
+                    </div>
+                    <span className="count-tag">{data.objects.length} TOTAL</span>
+                  </div>
+                  <div className="direction-grid">
+                    {[
+                      { label: 'LEFT', icon: '←' },
+                      { label: 'CENTRE', icon: '↓' },
+                      { label: 'RIGHT', icon: '→' }
+                    ].map(({ label, icon }) => (
+                      <div
+                        key={label}
+                        className={`direction-box ${directionCounts[label] > 0 ? 'detected' : ''}`}
+                      >
+                        <span aria-hidden="true">{icon}</span>
+                        <small>{label}</small>
+                        <strong>{directionCounts[label]} DETECTED</strong>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
                 <section className="panel movement-panel">
                   <div className="panel-heading">
