@@ -318,6 +318,7 @@ function Dashboard() {
   }
 
   const primaryObject = data.objects.find(obj => obj.is_primary)
+  const alertObject = primaryObject || data.objects[0]
 
   return (
     <div className="app">
@@ -347,11 +348,11 @@ function Dashboard() {
         ))}
 
         <div className="sidebar-bottom">
-          <div className="connection">
-            <span className="status-dot"></span>
+          <div className="connection camera-connection">
+            <span className={`status-dot ${cameraActive ? 'is-online' : 'is-offline'}`}></span>
             <div>
-              <strong>System Online</strong>
-              <small>Python monitoring mode</small>
+              <strong>Camera {cameraActive ? 'Active' : 'Stopped'}</strong>
+              <small>{cameraStatus}</small>
             </div>
           </div>
           <p>SixthSense v1.0.0</p>
@@ -382,285 +383,211 @@ function Dashboard() {
             <section className="welcome">
               <div>
                 <h2>AI Vision Monitoring</h2>
-                <p>
-                  Real-time obstacle awareness and intelligent
-                  navigation assistance.
-                </p>
+                <p>Real-time obstacle awareness and intelligent navigation assistance.</p>
               </div>
-
-              <button className="refresh-btn" onClick={refreshData}>
-                ↻ Clear Data
-              </button>
+              <button className="refresh-btn" onClick={refreshData}>↻ Clear Data</button>
             </section>
 
-            {/* STATISTICS */}
-            <section className="stats-grid">
-              <div className="stat-card">
-                <span>Total Objects</span>
-                <h2>{data.objects.length}</h2>
-                <small>Detected objects</small>
-              </div>
-
-              <div className="stat-card">
-                <span>Closest Obstacle</span>
-                <h2>{primaryObject?.name || 'None'}</h2>
-                <small>{primaryObject?.distance_level || 'UNKNOWN'}</small>
-              </div>
-
-              <div className="stat-card">
-                <span>Primary Direction</span>
-                <h2>{primaryObject?.direction || 'NONE'}</h2>
-                <small>Highest priority obstacle</small>
-              </div>
-
-              <div className="stat-card warning-card">
-                <span>Movement Status</span>
-                <h2>{data.movement_warning}</h2>
-                <small>Navigation warning</small>
-              </div>
-            </section>
-
-            {/* CAMERA MONITORING AND WARNING */}
-            <section className="dashboard-grid">
-
-              <div className="panel camera-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h3>Camera Monitoring</h3>
-                    <p>Python camera service</p>
-                  </div>
-
-                  <span className="demo-tag">
-                    {cameraStatus}
-                  </span>
-                </div>
-
-                <div className="camera-screen">
-                  <div className="camera-overlay">
-                    <span>CAM 01</span>
-                    <span>
-                      {cameraActive ? '● RUNNING' : '● STOPPED'}
+            <section className="overview-layout">
+              <div className="overview-main">
+                <section className="panel camera-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Camera Monitoring</h3>
+                      <p>Live mobile camera feed · AI obstacle analysis</p>
+                    </div>
+                    <span className={`demo-tag camera-state ${cameraActive ? 'active' : 'inactive'}`}>
+                      <span className="state-dot" />
+                      {cameraStatus}
                     </span>
                   </div>
 
-                  <div className="camera-placeholder">
-                    {cameraActive ? (
-                      <img
-                        src={`${API}/api/camera/stream`}
-                        alt="Live webcam preview"
-                        className="live-camera-feed"
+                  <div className="camera-screen">
+                    <div className="camera-overlay">
+                      <span>LIVE FEED / CAM 01</span>
+                      <span>{cameraActive ? '● STREAM ACTIVE' : '● STANDBY'}</span>
+                    </div>
+                    <div className="camera-placeholder">
+                      {cameraActive ? (
+                        <img
+                          src={`${API}/api/camera/stream`}
+                          alt="Live mobile camera preview"
+                          className="live-camera-feed"
+                        />
+                      ) : (
+                        <>
+                          <div className="camera-icon">◉</div>
+                          <h3>Camera Standby</h3>
+                          <p>Open the mobile camera page and start the camera to begin.</p>
+                        </>
+                      )}
+                    </div>
+                    <div className="camera-footer">
+                      <span>SIXTHSENSE VISION</span>
+                      <span>{cameraActive ? 'RECEIVING FRAMES' : 'AWAITING CAMERA'}</span>
+                    </div>
+                  </div>
+
+                  <div className="camera-toolbar">
+                    <div className="camera-controls">
+                      {!cameraActive ? (
+                        <button className="start-camera" onClick={startDetection} disabled={loading}>
+                          ▶ Start Detection
+                        </button>
+                      ) : (
+                        <button className="stop-camera" onClick={stopDetection} disabled={loading}>
+                          ■ Stop Detection
+                        </button>
+                      )}
+                      {cameraError && <p className="camera-error">{cameraError}</p>}
+                    </div>
+                    <label className="background-toggle">
+                      <input
+                        type="checkbox"
+                        checked={backgroundDetection}
+                        onChange={event => toggleBackgroundDetection(event.target.checked)}
+                        disabled={loading}
                       />
-                    ) : (
-                      <>
-                        <div className="camera-icon">◉</div>
-                        <h3>Camera Standby</h3>
-                        <p>Start detection to activate the camera service.</p>
-                      </>
-                    )}
+                      <span>Background detection</span>
+                      <strong>{backgroundDetection ? 'ON' : 'OFF'}</strong>
+                    </label>
                   </div>
-
-                  <div className="camera-footer">
-                    <span>AI VISION SYSTEM</span>
-                    <span>
-                      {cameraActive ? 'CAMERA CONNECTED' : 'WAITING FOR CAMERA'}
-                    </span>
+                  <div className="camera-meta">
+                    <span>ENGINE <strong>YOLO + DEPTH ANYTHING V2</strong></span>
+                    <span>SERVICE <strong>{cameraStatus}</strong></span>
                   </div>
-                </div>
+                </section>
 
-                <div className="camera-controls">
-                  {!cameraActive ? (
-                    <button
-                      className="start-camera"
-                      onClick={startDetection}
-                      disabled={loading}
-                    >
-                      ▶ Start Detection
-                    </button>
-                  ) : (
-                    <button
-                      className="stop-camera"
-                      onClick={stopDetection}
-                      disabled={loading}
-                    >
-                      ■ Stop Detection
-                    </button>
-                  )}
-
-                  {cameraError && (
-                    <p className="camera-error">{cameraError}</p>
-                  )}
-                </div>
-
-                <div className="camera-info">
-                  <span>Detection Engine</span>
-                  <strong>YOLO + Depth Anything V2</strong>
-                </div>
-
-                <div className="camera-info">
-                  <span>Background Detection</span>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={backgroundDetection}
-                      onChange={event =>
-                        toggleBackgroundDetection(event.target.checked)
-                      }
-                      disabled={loading}
-                    />
-                    <strong>
-                      {backgroundDetection ? 'Enabled' : 'Disabled'}
-                    </strong>
-                  </label>
-                </div>
-
-                <div className="camera-info">
-                  <span>Camera Service</span>
-                  <strong>{cameraStatus}</strong>
-                </div>
-              </div>
-
-              {/* MOVEMENT WARNING */}
-              <div className="panel warning-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h3>Movement Alert</h3>
-                    <p>Overall navigation status</p>
+                <section className="panel direction-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Obstacle Direction</h3>
+                      <p>Spatial awareness around the camera view</p>
+                    </div>
+                    <span className="count-tag">LEFT · CENTRE · RIGHT</span>
                   </div>
-                  <span className="warning-symbol">!</span>
-                </div>
-
-                <div className="warning-display">
-                  <span className="warning-label">CURRENT STATUS</span>
-                  <h2>{data.movement_warning}</h2>
-                  <p>Exercise caution while moving.</p>
-                </div>
-
-                <div className="direction-section">
-                  <h4>Obstacle Directions</h4>
-
                   <div className="direction-grid">
                     {['LEFT', 'CENTRE', 'RIGHT'].map(direction => {
-                      const detected = data.objects.some(
-                        obj => obj.direction === direction
-                      )
-
+                      const detected = data.objects.some(obj => obj.direction === direction)
                       return (
                         <div
                           key={direction}
                           className={`direction-box ${detected ? 'detected' : ''}`}
                         >
                           <span>
-                            {direction === 'LEFT' ? '←' :
-                              direction === 'RIGHT' ? '→' : '↑'}
+                            {direction === 'LEFT' ? '←' : direction === 'RIGHT' ? '→' : '↑'}
                           </span>
                           <small>{direction}</small>
-                          <strong>
-                            {detected ? 'DETECTED' : 'CLEAR'}
-                          </strong>
+                          <strong>{detected ? 'OBSTACLE' : 'CLEAR'}</strong>
                         </div>
                       )
                     })}
                   </div>
-                </div>
+                </section>
               </div>
+
+              <aside className="overview-side">
+                <section className="overview-kpis">
+                  <div className="stat-card">
+                    <span>Total Objects</span>
+                    <h2>{data.objects.length}</h2>
+                    <small>Currently detected</small>
+                  </div>
+                  <div className="stat-card">
+                    <span>Closest Object</span>
+                    <h2>{primaryObject?.name || 'None'}</h2>
+                    <small>{primaryObject?.distance_level || 'No distance data'}</small>
+                  </div>
+                </section>
+
+                <section className="panel movement-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Movement Status</h3>
+                      <p>Overall navigation warning</p>
+                    </div>
+                    <span className="warning-symbol">!</span>
+                  </div>
+                  <div className="movement-banner">
+                    <span className="warning-label">CURRENT STATUS</span>
+                    <strong>{data.movement_warning}</strong>
+                    <small>
+                      {data.objects.length > 0
+                        ? 'Obstacles are being monitored in your surroundings.'
+                        : cameraActive
+                          ? 'Monitoring for nearby obstacles.'
+                          : 'Start the camera to begin obstacle monitoring.'}
+                    </small>
+                  </div>
+                </section>
+
+                <section className="panel alerts-panel compact-alerts">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Detection Alert</h3>
+                      <p>Highest-priority observation</p>
+                    </div>
+                    <span className={`alert-status ${alertObject ? 'has-alert' : ''}`}>
+                      {alertObject ? 'ACTIVE' : 'CLEAR'}
+                    </span>
+                  </div>
+                  {alertObject ? (
+                    <div className="alert-banner">
+                      <span className={`alert-dot ${(alertObject.distance_level || 'unknown').toLowerCase()}`} />
+                      <div>
+                        <strong>{alertObject.alert || `${alertObject.name} detected`}</strong>
+                        <p>{alertObject.name} · {alertObject.direction || 'Direction unknown'} · {alertObject.distance_level || 'Distance unknown'}</p>
+                      </div>
+                      <span className="alert-rank">#{alertObject.priority_rank ?? '—'}</span>
+                    </div>
+                  ) : (
+                    <p className="no-alerts">No active detection alerts.</p>
+                  )}
+                </section>
+              </aside>
             </section>
 
-            {/* DETECTED OBJECTS */}
-            <section className="panel objects-panel">
+            <section className="panel objects-panel compact-objects">
               <div className="panel-heading">
                 <div>
                   <h3>Detected Objects</h3>
-                  <p>Prioritised obstacle information</p>
+                  <p>Essential obstacle details</p>
                 </div>
-
-                <span className="count-tag">
-                  {data.objects.length} OBJECTS
-                </span>
+                <span className="count-tag">{data.objects.length} OBJECTS</span>
               </div>
-
               <div className="table-wrapper">
                 <table>
                   <thead>
                     <tr>
                       <th>OBJECT</th>
-                      <th>CONFIDENCE</th>
                       <th>DIRECTION</th>
                       <th>DISTANCE</th>
                       <th>PRIORITY</th>
-                      <th>RANK</th>
                     </tr>
                   </thead>
-
                   <tbody>
                     {data.objects.length > 0 ? (
                       data.objects.map((obj, index) => (
                         <tr key={`${obj.name}-${index}`}>
                           <td>
                             <strong>{obj.name}</strong>
-                            {obj.is_primary && (
-                              <span className="primary-tag">PRIMARY</span>
-                            )}
+                            {obj.is_primary && <span className="primary-tag">PRIMARY</span>}
                           </td>
-
-                          <td>
-                            {((obj.confidence || 0) * 100).toFixed(0)}%
-                          </td>
-
-                          <td>{obj.direction}</td>
-
+                          <td>{obj.direction || '—'}</td>
                           <td>
                             <span className={`distance ${(obj.distance_level || 'unknown').toLowerCase()}`}>
                               {obj.distance_level || 'UNKNOWN'}
                             </span>
                           </td>
-
                           <td>{obj.priority_score ?? '—'} / 3</td>
-                          <td>#{obj.priority_rank ?? '—'}</td>
                         </tr>
                       ))
                     ) : (
-                      <tr>
-                        <td colSpan="6">
-                          No obstacles detected yet.
-                        </td>
-                      </tr>
+                      <tr><td colSpan="4" className="empty-table">No obstacles detected yet.</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
-            </section>
-
-            {/* DETECTION ALERTS */}
-            <section className="panel alerts-panel">
-              <div className="panel-heading">
-                <div>
-                  <h3>Detection Alerts</h3>
-                  <p>Obstacle-specific notifications</p>
-                </div>
-              </div>
-
-              {data.objects.length > 0 ? (
-                data.objects.map((obj, index) => (
-                  <div className="alert-row" key={index}>
-                    <span className={`alert-dot ${(obj.distance_level || 'unknown').toLowerCase()}`}></span>
-
-                    <div>
-                      <strong>
-                        {obj.alert || `${obj.name} detected`}
-                      </strong>
-                      <p>
-                        {obj.name} detected in {obj.direction?.toLowerCase()} direction
-                      </p>
-                    </div>
-
-                    <span className="alert-rank">
-                      #{obj.priority_rank ?? '—'}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <p>No active detection alerts.</p>
-              )}
             </section>
           </>
         )}
