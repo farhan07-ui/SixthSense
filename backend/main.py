@@ -206,25 +206,23 @@ def latest_detection():
 
 @app.post("/api/detection/background")
 async def set_background_detection(settings: BackgroundSettings):
-    @app.post("/api/detection/background")
-    async def set_background_detection(settings: BackgroundSettings):
-        global background_detection
+    global background_detection
 
-        background_detection = settings.enabled
+    background_detection = settings.enabled
 
-        if (
-            not background_detection
-            and len(monitor_connections) == 0
-            and camera_service.get_status().get("camera_source") == "webcam"
-        ):
-            result = await asyncio.to_thread(camera_service.stop)
+    if (
+        not background_detection
+        and len(monitor_connections) == 0
+        and camera_service.get_status().get("camera_source") == "webcam"
+    ):
+        result = await asyncio.to_thread(camera_service.stop)
 
-            return {"background_detection": False, "camera": result}
+        return {"background_detection": False, "camera": result}
 
-        return {
-            "background_detection": background_detection,
-            "camera": camera_service.get_status(),
-        }
+    return {
+        "background_detection": background_detection,
+        "camera": camera_service.get_status(),
+    }
 
 
 @app.websocket("/ws/monitor")
