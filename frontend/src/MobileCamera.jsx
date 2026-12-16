@@ -56,19 +56,16 @@ function MobileCamera() {
       const canvas = canvasRef.current
       const context = canvas.getContext('2d')
 
-      canvas.width = video.videoWidth
-canvas.height = video.videoHeight
+      // Keep the on-phone preview at full camera quality, but send a
+      // bandwidth-friendly frame to the laptop AI pipeline.
+      const uploadScale = Math.min(1, 640 / video.videoWidth)
+      canvas.width = Math.max(1, Math.round(video.videoWidth * uploadScale))
+      canvas.height = Math.max(1, Math.round(video.videoHeight * uploadScale))
 
-context.drawImage(
-  video,
-  0,
-  0,
-  canvas.width,
-  canvas.height
-)
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
 
       const blob = await new Promise(resolve => {
-        canvas.toBlob(resolve, 'image/jpeg', 0.75)
+        canvas.toBlob(resolve, 'image/jpeg', 0.68)
       })
 
       if (!blob) return
