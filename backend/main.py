@@ -6,18 +6,20 @@ import numpy as np
 from datetime import datetime, timezone, timedelta
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from pydantic import BaseModel
-from vision import initialize_models
-from camera_service import camera_service
 from fastapi.middleware.cors import CORSMiddleware
 
 # Farhan's validated detection-ingest API and independent dashboard WebSocket.
 # Support both "uvicorn backend.main:app" from the repo root and
 # "uvicorn main:app" from inside the backend directory.
 try:
+    from backend.vision import initialize_models
+    from backend.camera_service import camera_service
     from backend.schemas.detection import DetectionPayload
     from backend.routes.websocket import router as detections_websocket_router
     from backend.routes.websocket import manager as detections_connection_manager
 except ModuleNotFoundError:
+    from vision import initialize_models
+    from camera_service import camera_service
     from schemas.detection import DetectionPayload
     from routes.websocket import router as detections_websocket_router
     from routes.websocket import manager as detections_connection_manager
