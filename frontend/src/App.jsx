@@ -214,64 +214,6 @@ function Dashboard() {
     }
   }, [])
 
-  // Start Python camera service
-  const startDetection = async () => {
-    setLoading(true)
-    setCameraError('')
-
-    try {
-      const response = await fetch(`${API}/api/detection/start`, {
-        method: 'POST'
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.detail || 'Unable to start detection.')
-      }
-
-      updateStatus(result)
-      setCameraStatus(result.status || 'STARTING')
-    } catch (error) {
-      console.error(error)
-      setCameraError(error.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Stop Python camera service
-  const stopDetection = async () => {
-    setLoading(true)
-    setCameraError('')
-
-    try {
-      const response = await fetch(`${API}/api/detection/stop`, {
-        method: 'POST'
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.detail || 'Unable to stop detection.')
-      }
-
-      updateStatus(result)
-      setCameraStatus(result.status || 'STOPPED')
-
-      setData(previous => ({
-        ...previous,
-        objects: [],
-        movement_warning: 'DETECTION STOPPED'
-      }))
-    } catch (error) {
-      console.error(error)
-      setCameraError(error.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   // Enable or disable background detection
   const toggleBackgroundDetection = async (enabled) => {
     setLoading(true)
@@ -429,16 +371,10 @@ function Dashboard() {
                   </div>
 
                   <div className="camera-toolbar">
-                    <div className="camera-controls">
-                      {!cameraActive ? (
-                        <button className="start-camera" onClick={startDetection} disabled={loading}>
-                          ▶ Start Detection
-                        </button>
-                      ) : (
-                        <button className="stop-camera" onClick={stopDetection} disabled={loading}>
-                          ■ Stop Detection
-                        </button>
-                      )}
+                    <div className="camera-controls camera-viewer-note">
+                      <span>{cameraActive
+                        ? 'Camera is controlled from the mobile device.'
+                        : 'Open /camera on your phone and start the camera to begin.'}</span>
                       {cameraError && <p className="camera-error">{cameraError}</p>}
                     </div>
                     <label className="background-toggle">
