@@ -131,7 +131,8 @@ def process_frame(frame):
             "relative_depth": (\n                float(obstacle["relative_depth"])\n                if obstacle.get("relative_depth") is not None\n                else None\n            ),
             "distance_level": obstacle["distance_level"],
             "priority_score": int(obstacle["priority_score"]),
-            "priority_rank": obstacle["priority_rank"],\n            "priority": obstacle.get("priority"),
+            "priority_rank": obstacle["priority_rank"],
+            "priority": obstacle.get("priority"),
             "is_primary": bool(obstacle["is_primary"]),
             "bbox": list(obstacle["bbox"]),
             "alert": obstacle["alert"]
