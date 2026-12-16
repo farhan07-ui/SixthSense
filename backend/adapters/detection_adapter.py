@@ -1,8 +1,6 @@
 """Translate Aditi's live vision result into Farhan's versioned API schema."""
 
 import math
-from datetime import datetime
-
 
 def _finite_float(value):
     try:
