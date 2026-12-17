@@ -392,3 +392,30 @@ The long-term vision is to develop an affordable, locally processed, multimodal 
 ---
 
 **SixthSense — Helping users perceive their surroundings through intelligent assistance.**
+
+
+## 14. Measuring YOLO Detection Performance
+
+A model's published benchmark is not the same as its accuracy in the SixthSense camera environment. To measure performance on your own scenes, first prepare a labelled dataset in the standard Ultralytics YOLO detection format and create a dataset YAML file with a `val:` split and class names. Each image must have a matching label text file containing one row per object:
+
+```text
+class_id x_center y_center width height
+```
+
+Coordinates must be normalized to the range 0–1. Use the same class-ID mapping in every label file and the YAML file. Include representative scenes from the actual phone camera (lighting, indoor/outdoor settings, distances, and partially visible obstacles). Keep a separate test set that is not used for tuning.
+
+Run from the repository root with the virtual environment activated:
+
+```powershell
+python development/evaluate_yolo.py --data "C:\\path\\to\\dataset.yaml"
+```
+
+The script defaults to `yolo11n.pt`, CPU inference, and image size 320 to match the current live YOLO setting in `backend/vision.py`. You can change the image size, batch size, device, model, and output run name:
+
+```powershell
+python development/evaluate_yolo.py --data "C:\\path\\to\\dataset.yaml" --imgsz 320 --batch 2 --device cpu --plots
+```
+
+It reports precision, recall, mAP50, and mAP50-95, and saves a JSON report plus Ultralytics validation artifacts under `runs/sixthsense_eval/`. Lower the batch size if memory is limited.
+
+**For an assistive obstacle-awareness prototype, inspect recall and the missed-object examples carefully.** A high overall score can hide poor performance on a particular obstacle class. This evaluation measures YOLO object detection only; it does not measure relative-depth accuracy, navigation-class filtering, obstacle prioritisation, left/centre/right decisions, buzzer/LED behavior, or end-to-end safety. SixthSense remains an experimental prototype and must not replace established mobility aids.
