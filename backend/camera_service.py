@@ -106,11 +106,18 @@ class CameraDetectionService:
         preview_width = int(width * scale)
         preview_height = int(height * scale)
 
-        preview = cv2.resize(
-            frame, (preview_width, preview_height), interpolation=cv2.INTER_AREA
-        )
+        # Mobile uploads are already capped at 640px wide. Avoid a needless
+        # resize when the frame is within the preview limit.
+        if scale < 1.0:
+            preview = cv2.resize(
+                frame, (preview_width, preview_height), interpolation=cv2.INTER_AREA
+            )
+        else:
+            preview = frame
 
-        encoded, buffer = cv2.imencode(".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 75])
+        encoded, buffer = cv2.imencode(
+            ".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 70]
+        )
 
         if not encoded:
             raise RuntimeError("Unable to encode mobile camera frame.")
