@@ -6,9 +6,11 @@ from datetime import datetime, timezone, timedelta
 try:
     from backend.vision import process_frame
     from backend.adapters.detection_adapter import adapt_camera_result
+    from backend.hardware_controller import hardware_controller
 except ModuleNotFoundError:
     from vision import process_frame
     from adapters.detection_adapter import adapt_camera_result
+    from hardware_controller import hardware_controller
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -307,6 +309,9 @@ class CameraDetectionService:
 
                 with self.lock:
                     self.latest_result = response
+
+                # Drive the physical LEDs and buzzers from the primary camera obstacle.
+                hardware_controller.send_detection(result.get("objects", []))
 
         except Exception as error:
             with self.lock:
