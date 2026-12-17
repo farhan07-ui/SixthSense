@@ -5,6 +5,9 @@ const API = `${window.location.protocol}//${window.location.hostname}:8000`
 const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
 const DETECTION_WS = `${WS_PROTOCOL}//${window.location.hostname}:8000/ws/detections`
 
+// Upload at up to 10 FPS; sendingRef prevents requests from piling up on slower networks.
+const FRAME_UPLOAD_INTERVAL_MS = 100
+
 function MobileCamera() {
   const videoRef = useRef(null)
   const canvasRef = useRef(null)
@@ -136,7 +139,7 @@ function MobileCamera() {
       canvas.height = Math.max(1, Math.round(video.videoHeight * uploadScale))
       context.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.68))
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.65))
       if (!blob) return
 
       const response = await fetch(`${API}/api/mobile-camera/frame`, {
@@ -167,6 +170,7 @@ function MobileCamera() {
           width: { ideal: 1280 },
           height: { ideal: 720 },
           aspectRatio: { ideal: 16 / 9 },
+          frameRate: { ideal: 30, max: 30 },
         },
         audio: false,
       })
@@ -179,7 +183,7 @@ function MobileCamera() {
       if (!response.ok) throw new Error(`Backend start failed: ${response.status}`)
 
       setCameraActive(true)
-      intervalRef.current = setInterval(sendFrame, 200)
+      intervalRef.current = setInterval(sendFrame, FRAME_UPLOAD_INTERVAL_MS)
     } catch (err) {
       console.error('Camera startup error:', err)
       setError(err.message)
