@@ -16,3 +16,6 @@ pydantic
 httpx
 websockets
 pytest
+
+# USB serial connection to the NodeMCU hardware
+pyserial
