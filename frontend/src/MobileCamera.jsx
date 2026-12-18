@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './MobileCamera.css'
 
-const API = `${window.location.protocol}//${window.location.hostname}:8000`
+// Use the same-origin Vite proxy for backend requests.
+const API = ''
+
 const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-const DETECTION_WS = `${WS_PROTOCOL}//${window.location.hostname}:8000/ws/detections`
+const DETECTION_WS = `${WS_PROTOCOL}//${window.location.host}/ws/detections`
 
 // Upload at up to 10 FPS; sendingRef prevents requests from piling up on slower networks.
 const FRAME_UPLOAD_INTERVAL_MS = 100

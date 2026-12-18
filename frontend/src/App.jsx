@@ -3,13 +3,12 @@ import { useState, useRef, useEffect } from 'react'
 import './App.css'
 import MobileCamera from './MobileCamera.jsx'
 
-const API = `${window.location.protocol}//${window.location.hostname}:8000`
+// Use the Vite same-origin proxy for HTTP and WebSocket traffic.
+const API = ''
 
 const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-
-const WS = `${WS_PROTOCOL}//${window.location.hostname}:8000/ws/monitor`
-
-const DETECTION_WS = `${WS_PROTOCOL}//${window.location.hostname}:8000/ws/detections`
+const WS = `${WS_PROTOCOL}//${window.location.host}/ws/monitor`
+const DETECTION_WS = `${WS_PROTOCOL}//${window.location.host}/ws/detections`
 
 function Dashboard() {
   const [data, setData] = useState({
@@ -628,7 +627,11 @@ function Dashboard() {
 }
 
 function App() {
-  if (window.location.pathname === '/camera') {
+  const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(
+    navigator.userAgent
+  )
+
+  if (isMobileDevice || window.location.pathname === '/camera') {
     return <MobileCamera />
   }
 
