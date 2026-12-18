@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import './MobileCamera.css'
 
-const API = `${window.location.protocol}//${window.location.hostname}:8000`
+// Mobile uploads use the same-origin Vite proxy to reach FastAPI.
+const API = ''
+
+const FRAME_UPLOAD_INTERVAL_MS = 100
+const MAX_UPLOAD_WIDTH = 640
 
 function MobileCamera() {
   const videoRef = useRef(null)
@@ -56,19 +60,14 @@ function MobileCamera() {
       const canvas = canvasRef.current
       const context = canvas.getContext('2d')
 
-      canvas.width = video.videoWidth
-canvas.height = video.videoHeight
+      const scale = Math.min(1, MAX_UPLOAD_WIDTH / video.videoWidth)
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
 
-context.drawImage(
-  video,
-  0,
-  0,
-  canvas.width,
-  canvas.height
-)
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
 
       const blob = await new Promise(resolve => {
-        canvas.toBlob(resolve, 'image/jpeg', 0.75)
+        canvas.toBlob(resolve, 'image/jpeg', 0.68)
       })
 
       if (!blob) return
@@ -128,7 +127,7 @@ context.drawImage(
 
       setCameraActive(true)
 
-      intervalRef.current = setInterval(sendFrame, 200)
+      intervalRef.current = setInterval(sendFrame, FRAME_UPLOAD_INTERVAL_MS)
 
     } catch (err) {
       console.error('Camera startup error:', err)
