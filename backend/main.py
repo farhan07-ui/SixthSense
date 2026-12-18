@@ -206,25 +206,22 @@ def latest_detection():
 
 @app.post("/api/detection/background")
 async def set_background_detection(settings: BackgroundSettings):
-    @app.post("/api/detection/background")
-    async def set_background_detection(settings: BackgroundSettings):
-        global background_detection
+    global background_detection
 
-        background_detection = settings.enabled
+    background_detection = settings.enabled
 
-        if (
-            not background_detection
-            and len(monitor_connections) == 0
-            and camera_service.get_status().get("camera_source") == "webcam"
-        ):
-            result = await asyncio.to_thread(camera_service.stop)
+    if (
+        not background_detection
+        and len(monitor_connections) == 0
+        and camera_service.get_status().get("camera_source") == "webcam"
+    ):
+        result = await asyncio.to_thread(camera_service.stop)
+        return {"background_detection": False, "camera": result}
 
-            return {"background_detection": False, "camera": result}
-
-        return {
-            "background_detection": background_detection,
-            "camera": camera_service.get_status(),
-        }
+    return {
+        "background_detection": background_detection,
+        "camera": camera_service.get_status(),
+    }
 
 
 @app.websocket("/ws/monitor")
@@ -258,5 +255,12 @@ async def monitor_websocket(websocket: WebSocket):
         print(f"Monitoring WebSocket error: {error}")
     finally:
         monitor_connections.discard(websocket)
-        if not background_detection and len(monitor_connections) == 0:
+
+        # A dashboard disconnect must not stop a mobile phone camera that is
+        # still uploading frames. Only auto-stop the laptop webcam here.
+        if (
+            not background_detection
+            and len(monitor_connections) == 0
+            and camera_service.get_status().get("camera_source") == "webcam"
+        ):
             await asyncio.to_thread(camera_service.stop)
